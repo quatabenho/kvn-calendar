@@ -14,7 +14,7 @@
         --text-dim: #64748b;
         --border-card: rgba(0,0,0,0.06);
         --accent: #ffb45c;            /* cam nhạt cho ngày nghỉ */
-        --accent-half-line: #ff9c2a;  /* cam đậm hơn cho pattern nửa ngày */
+        --accent-half-line: #f3ffe4;  /* cam đậm hơn cho pattern nửa ngày */
         --today-ring: #22c55e;        /* xanh lá cho hôm nay */
         --radius-xl: 1rem;
         --radius-sm: .5rem;
@@ -225,6 +225,13 @@
         justify-content:center;
         align-items:center;
         box-shadow:0 8px 16px -6px rgba(15,23,42,.08);
+        cursor:pointer;
+        transition:transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .day-cell:hover{
+        transform:translateY(-2px);
+        box-shadow:0 12px 24px -8px rgba(15,23,42,.16);
     }
 
     .day-cell.muted{
@@ -282,6 +289,52 @@
         box-shadow:0 0 0 3px rgba(34,197,94,.25),0 16px 32px -8px rgba(16,185,129,.4);
     }
 
+    /* EVENT BADGE */
+    .event-badge{
+        position:absolute;
+        bottom:2px;
+        left:50%;
+        transform:translateX(-50%);
+        width:4px;
+        height:4px;
+        background:#3b82f6;
+        border-radius:50%;
+        pointer-events:none;
+    }
+
+    /* TOOLTIP */
+    .day-tooltip{
+        position:absolute;
+        bottom:calc(100% + 8px);
+        left:50%;
+        transform:translateX(-50%);
+        background:rgba(15,23,42,0.95);
+        color:#fff;
+        padding:.5rem .75rem;
+        border-radius:.5rem;
+        font-size:.75rem;
+        white-space:nowrap;
+        pointer-events:none;
+        opacity:0;
+        transition:opacity 0.2s ease;
+        z-index:100;
+        box-shadow:0 8px 16px -4px rgba(0,0,0,.3);
+    }
+
+    .day-tooltip::after{
+        content:'';
+        position:absolute;
+        top:100%;
+        left:50%;
+        transform:translateX(-50%);
+        border:4px solid transparent;
+        border-top-color:rgba(15,23,42,0.95);
+    }
+
+    .day-cell:hover .day-tooltip{
+        opacity:1;
+    }
+
     /* footer note */
     footer.note{
         max-width:1400px;
@@ -317,14 +370,9 @@
 <header class="app-header">
     <div class="title-wrap">
         <h1>
-            <span>KVN Working Calendar</span>
-            <span class="year-pill" id="yearLabel">2025</span>
+            <span>Lịch làm việc</span>
+            <span class="year-pill" id="yearLabel">2026</span>
         </h1>
-        <div class="sub">
-            <span>Lịch làm việc / nghỉ trong năm</span>
-            <span>Cam = nghỉ nguyên ngày</span>
-            <span>Cam sọc = làm nửa ngày</span>
-        </div>
     </div>
 
     <div class="legend">
@@ -340,6 +388,10 @@
             <span class="badge-today"></span>
             <span>Hôm nay</span>
         </div>
+        <div class="legend-item">
+            <span style="width:8px;height:8px;background:#3b82f6;border-radius:50%;"></span>
+            <span>Ngày lễ</span>
+        </div>
     </div>
 </header>
 
@@ -347,62 +399,157 @@
     <!-- JS sẽ render các tháng vào đây -->
 </main>
 
-<footer class="note">
-    Lưu ý: Dữ liệu ngày nghỉ chỉ là ví dụ demo. Hãy cập nhật mảng <strong>daysOff</strong> và <strong>daysHalf</strong> trong phần script để phản ánh lịch công ty.
-</footer>
-
 <script>
 /*
     ============================
     1. CẤU HÌNH NĂM
     ============================
 */
-const year = 2025; // đổi nếu cần
+const year = 2026; // đổi nếu cần
 document.getElementById("yearLabel").textContent = year;
 
-/*
-    ============================
-    2. KHAI BÁO DATA NGHỈ
-    ============================
-    Format: "YYYY-MM-DD"
-    - daysOff  : nghỉ nguyên ngày (ô cam đầy)
-    - daysHalf : làm nửa ngày (ô sọc cam)
-    Bạn chỉ cần update 2 mảng này theo lịch thật từ tờ giấy.
-
-    Dưới đây là ví dụ minh hoạ:
-*/
 const daysOff = [
-    "2025-01-01", // New Year
-    "2025-01-25",
-    "2025-01-26",
-    "2025-01-27",
-    "2025-01-28",
-    "2025-04-30",
-    "2025-05-01",
-    "2025-09-02",
-    // ... thêm ngày nghỉ cuối tuần nếu công ty nghỉ cố định thứ 7 CN thì cũng có thể liệt kê tự động
+    "2026-01-01",
+    "2026-01-04",
+    "2026-01-11",
+    "2026-01-18",
+    "2026-01-24",
+    "2026-01-25",
+    "2026-01-31",
+
+    "2026-02-01",
+    "2026-02-08",
+    "2026-02-14",
+    "2026-02-15",
+    "2026-02-16",
+    "2026-02-17",
+    "2026-02-18",
+    "2026-02-19",
+    "2026-02-20",
+    "2026-02-21",
+    "2026-02-22",
+    "2026-02-28",
+
+    "2026-03-01",
+    "2026-03-08",
+    "2026-03-15",
+    "2026-03-21",
+    "2026-03-22",
+    "2026-03-28",
+    "2026-03-29",
+
+    "2026-04-05",
+    "2026-04-12",
+    "2026-04-18",
+    "2026-04-19",
+    "2026-04-25",
+    "2026-04-26",
+    "2026-04-27",
+    "2026-04-30",
+
+    "2026-05-01",
+    "2026-05-02",
+    "2026-05-03",
+    "2026-05-10",
+    "2026-05-17",
+    "2026-05-23",
+    "2026-05-24",
+    "2026-05-30",
+    "2026-05-31",
+
+    "2026-06-07",
+    "2026-06-14",
+    "2026-06-20",
+    "2026-06-21",
+    "2026-06-27",
+    "2026-06-28",
+
+    "2026-07-05",
+    "2026-07-12",
+    "2026-07-18",
+    "2026-07-19",
+    "2026-07-25",
+    "2026-07-26",
+
+    "2026-08-02",
+    "2026-08-04",
+    "2026-08-09",
+    "2026-08-16",
+    "2026-08-22",
+    "2026-08-23",
+    "2026-08-29",
+    "2026-08-30",
+    "2026-08-31",
+
+    "2026-09-01",
+    "2026-09-02",
+    "2026-09-06",
+    "2026-09-13",
+    "2026-09-19",
+    "2026-09-20",
+    "2026-09-26",
+    "2026-09-27",
+
+    "2026-10-04",
+    "2026-10-11",
+    "2026-10-18",
+    "2026-10-24",
+    "2026-10-25",
+    "2026-10-31",
+
+    "2026-11-01",
+    "2026-11-08",
+    "2026-11-15",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-28",
+    "2026-11-29",
+
+    "2026-12-05",
+    "2026-12-13",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-26",
+    "2026-12-27",
+
 ];
 
 const daysHalf = [
-    "2025-02-08",
-    "2025-04-12",
-    "2025-12-31",
-    // ... ví dụ các ngày làm nửa buổi (ô cam nửa)
+    "2026-01-03",
+    "2026-10-03",
 ];
 
-/*
-    Nếu công ty nghỉ cố định Thứ Bảy/CN thì bạn có 2 lựa chọn:
-    - Cách 1: push tất cả Th7,CN vào daysOff tự động, dưới đây có thể generate.
-    - Cách 2: chỉ đánh những ngày đặc biệt (OT nghỉ bù, lễ, v.v.)
-    Tuỳ chính sách công ty.
-*/
+const daysEvent = {
+    "2026-01-01": "Tết Dương lịch",
+
+    "2026-02-14": "Tết Nguyên Đán",
+    "2026-02-15": "Tết Nguyên Đán",
+    "2026-02-16": "Tết Nguyên Đán",
+    "2026-02-17": "Tết Nguyên Đán",
+    "2026-02-18": "Tết Nguyên Đán",
+    "2026-02-19": "Tết Nguyên Đán",
+    "2026-02-20": "Tết Nguyên Đán",
+    "2026-02-21": "Tết Nguyên Đán",
+    "2026-02-22": "Tết Nguyên Đán",
+
+    "2026-04-08": "Họp Phương Châm",
+
+    "2026-04-25": "Giỗ tổ Hùng Vương",
+    "2026-04-26": "Giỗ tổ Hùng Vương",
+    "2026-04-27": "Giỗ tổ Hùng Vương",
+
+    "2026-04-30": "Giải phong Miền Nam",
+    "2026-05-01": "Quốc tế Lao động",
+    "2026-05-02": "Nghỉ bù",
+    "2026-05-03": "Nghỉ bù",
+
+    "2026-08-04": "Thành lập Katsura VN",
+
+    "2026-09-01": "Lễ Quốc Khánh",
+    "2026-09-02": "Lễ Quốc Khánh",
+};
 
 
-/*
-    ============================
-    3. HÀM TIỆN ÍCH
-    ============================
-*/
 function pad2(n){ return String(n).padStart(2,"0"); }
 
 function isSameDate(d1, d2){
@@ -410,12 +557,6 @@ function isSameDate(d1, d2){
         && d1.getMonth()===d2.getMonth()
         && d1.getDate()===d2.getDate();
 }
-
-/*
-    ============================
-    4. RENDER 12 THÁNG
-    ============================
-*/
 
 const monthNamesVI = [
     "Tháng 1","Tháng 2","Tháng 3","Tháng 4","Tháng 5","Tháng 6",
@@ -501,6 +642,7 @@ for(let m=0; m<12; m++){
         // check nghỉ full / half
         const isOffFull = daysOff.includes(yyyyMmDd);
         const isOffHalf = daysHalf.includes(yyyyMmDd);
+        const eventName = daysEvent[yyyyMmDd];
 
         if(isOffFull){
             cell.classList.add("off-full");
@@ -520,6 +662,28 @@ for(let m=0; m<12; m++){
             cell.appendChild(ring);
             // nếu hôm nay rơi vào off thì vòng xanh vẫn nổi phía trên
         }
+
+        // thêm badge nếu là ngày lễ
+        if(eventName){
+            const badge = document.createElement("div");
+            badge.className = "event-badge";
+            cell.appendChild(badge);
+        }
+
+        // tạo tooltip
+        const tooltip = document.createElement("div");
+        tooltip.className = "day-tooltip";
+        let tooltipText = `${d}/${m+1}/${year}`;
+        if(isOffFull){
+            tooltipText += " • Nghỉ";
+        }else if(isOffHalf){
+            tooltipText += " • Nghỉ nửa ngày";
+        }
+        if(eventName){
+            tooltipText += (isOffFull || isOffHalf ? ` • ${eventName}` : ` • ${eventName}`);
+        }
+        tooltip.textContent = tooltipText;
+        cell.appendChild(tooltip);
 
         cell.appendChild(inner);
         daysGrid.appendChild(cell);
